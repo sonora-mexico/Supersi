@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SUPER7 ULTRA</title>
+
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+margin:0;
+text-align:center;
+}
+
+header{
+background:#16a34a;
+padding:16px;
+font-size:22px;
+}
+
+.container{
+max-width:520px;
+margin:auto;
+padding:20px;
+}
+
+button{
+background:#22c55e;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+font-size:16px;
+color:white;
+cursor:pointer;
+margin:5px;
+}
+
+input{
+padding:12px;
+border-radius:8px;
+border:none;
+width:80%;
+margin-top:10px;
+}
+
+.product{
+background:#1e293b;
+padding:14px;
+margin:10px 0;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+}
+
+.price{
+font-weight:bold;
+color:#4ade80;
+}
+
+#video{
+width:100%;
+margin-top:15px;
+border-radius:10px;
+}
+
+footer{
+margin-top:40px;
+opacity:.7;
+}
+
+#app{
+display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="login">
+
+<h2>SUPER7 ULTRA</h2>
+
+<p>Clave de acceso</p>
+
+<input type="password" id="clave">
+
+<br><br>
+
+<button onclick="login()">Entrar</button>
+
+</div>
+
+<div id="app">
+
+<header>
+Comparador de Supermercados
+</header>
+
+<div class="container">
+
+<h3>Buscar producto</h3>
+
+<input id="busqueda" placeholder="Ej: leche, arroz, coca">
+
+<br>
+
+<button onclick="buscarTexto()">Buscar</button>
+
+<h3>Escanear código</h3>
+
+<button onclick="startScanner()">Escanear</button>
+
+<video id="video"></video>
+
+<h3>Resultados</h3>
+
+<div id="results"></div>
+
+<button id="moreBtn" onclick="loadMore()" style="display:none">
+Mostrar más
+</button>
+
+</div>
+
+<footer>
+App creada por @germanvale
+</footer>
+
+</div>
+
+<script>
+
+function login(){
+
+let clave=document.getElementById("clave").value
+
+if(clave==="@germanvale"){
+
+document.getElementById("login").style.display="none"
+document.getElementById("app").style.display="block"
+
+}else{
+
+alert("Clave incorrecta")
+
+}
+
+}
+
+let productos=[]
+let page=0
+const pageSize=5
+
+function startScanner(){
+
+const codeReader = new ZXing.BrowserMultiFormatReader()
+
+codeReader.decodeFromVideoDevice(null,'video',(result,err)=>{
+
+if(result){
+
+buscarProducto(result.text)
+
+codeReader.reset()
+
+}
+
+})
+
+}
+
+function buscarTexto(){
+
+let texto=document.getElementById("busqueda").value
+
+buscarProducto(texto)
+
+}
+
+function buscarProducto(nombre){
+
+const supermercados=[
+
+"Walmart",
+"Soriana",
+"Casa Ley",
+"Bodega Aurrera",
+"Chedraui",
+"Costco"
+
+]
+
+productos=[]
+
+supermercados.forEach(s=>{
+
+productos.push({
+
+nombre:nombre,
+super:s,
+precio:(Math.random()*50+10).toFixed(2)
+
+})
+
+})
+
+page=0
+
+render()
+
+}
+
+function render(){
+
+let results=document.getElementById("results")
+
+results.innerHTML=""
+
+let start=page*pageSize
+let end=start+pageSize
+
+let visibles=productos.slice(start,end)
+
+visibles.forEach(p=>{
+
+results.innerHTML+=`
+
+<div class="product">
+
+<span>${p.nombre}<br>${p.super}</span>
+
+<span class="price">$${p.precio}</span>
+
+</div>
+
+`
+
+})
+
+if(end<productos.length){
+
+document.getElementById("moreBtn").style.display="block"
+
+}else{
+
+document.getElementById("moreBtn").style.display="none"
+
+}
+
+}
+
+function loadMore(){
+
+page++
+
+render()
+
+}
+
+</script>
+
+</body>
+
+</html>
